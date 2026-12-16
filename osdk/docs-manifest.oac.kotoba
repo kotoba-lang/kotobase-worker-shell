@@ -1,0 +1,18 @@
+; Markdown Documentation OaC Manifest for kotoba-lang/kotobase-worker-shell
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology kotoba.lang.kotobaseworkershell.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "kotoba-lang/kotobase-worker-shell")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 1)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 3501)
+    (:md/sha256 "cc9b33dff7f3f3d66d5ba50e20fd52a33c01e6219441380eedd2486070b92396"))
+
+)

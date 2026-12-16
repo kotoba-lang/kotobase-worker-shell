@@ -1,0 +1,211 @@
+import type {
+  ActionDefinition,
+  ActionMetadata,
+  ActionParam,
+  ActionReturnTypeForOptions,
+  ApplyActionOptions,
+  ApplyBatchActionOptions,
+} from '@osdk/client';
+import { $osdkMetadata } from '../../OntologyMetadata.js';
+
+export namespace authorizeRequestPolicy {
+  // Represents the definition of the parameters for the action
+  export type ParamsDefinition = {
+    authorizedWriteAllowed: {
+      displayName: 'AuthorizedWriteAllowed';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    createdAt: {
+      displayName: 'CreatedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    effectiveSurface: {
+      displayName: 'EffectiveSurface';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    egressPermitted: {
+      displayName: 'EgressPermitted';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    executionMode: {
+      displayName: 'ExecutionMode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    governanceStatus: {
+      displayName: 'GovernanceStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    normalizedHeaders: {
+      displayName: 'NormalizedHeaders';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    policyId: {
+      displayName: 'PolicyId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    readAuthRequired: {
+      displayName: 'ReadAuthRequired';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    updatedAt: {
+      displayName: 'UpdatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    validationDigest: {
+      displayName: 'ValidationDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    writeAllowed: {
+      displayName: 'WriteAllowed';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+  };
+
+  /**
+   * Evaluate and set the write authorization state for a request policy, determining whether write and authorized-write operations are permitted.
+   */
+  export interface Params {
+    readonly authorizedWriteAllowed: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly effectiveSurface?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly normalizedHeaders?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly policyId: ActionParam.PrimitiveType<'string'>;
+
+    readonly readAuthRequired: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly writeAllowed: ActionParam.PrimitiveType<'boolean'>;
+  }
+
+  // Represents a fqn of the action
+  export interface Signatures {
+    /**
+     * Evaluate and set the write authorization state for a request policy, determining whether write and authorized-write operations are permitted.
+     */
+    applyAction<OP extends ApplyActionOptions>(
+      args: authorizeRequestPolicy.Params,
+      options?: OP,
+    ): Promise<ActionReturnTypeForOptions<OP>>;
+
+    batchApplyAction<OP extends ApplyBatchActionOptions>(
+      args: ReadonlyArray<authorizeRequestPolicy.Params>,
+      options?: OP,
+    ): Promise<ActionReturnTypeForOptions<OP>>;
+  }
+}
+
+/**
+ * Evaluate and set the write authorization state for a request policy, determining whether write and authorized-write operations are permitted.
+ *
+ * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
+ * can change the behavior of the applied action. If prefills are configured, null prevents them
+ * from being applied. If a parameter modifies an object's property, null will clear the data from
+ * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"boolean">} authorizedWriteAllowed
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} [effectiveSurface]
+ * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [normalizedHeaders]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} policyId
+ * @param {ActionParam.PrimitiveType<"boolean">} readAuthRequired
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"boolean">} writeAllowed
+ */
+export interface authorizeRequestPolicy extends ActionDefinition<authorizeRequestPolicy.Signatures> {
+  __DefinitionMetadata?: {
+    apiName: 'authorizeRequestPolicy';
+    description: 'Evaluate and set the write authorization state for a request policy, determining whether write and authorized-write operations are permitted.';
+    displayName: 'Authorize Request Policy';
+    modifiedEntities: {
+      RequestPolicy: {
+        created: true;
+        modified: false;
+      };
+    };
+    parameters: authorizeRequestPolicy.ParamsDefinition;
+    rid: 'ri.action.authorize-request-policy';
+    status: 'ACTIVE';
+    type: 'action';
+    unsanitizedApiName: 'authorize-request-policy';
+
+    signatures: authorizeRequestPolicy.Signatures;
+  };
+  apiName: 'authorizeRequestPolicy';
+  type: 'action';
+  unsanitizedApiName: 'authorize-request-policy';
+  osdkMetadata: typeof $osdkMetadata;
+}
+
+export const authorizeRequestPolicy: authorizeRequestPolicy = {
+  apiName: 'authorizeRequestPolicy',
+  type: 'action',
+  unsanitizedApiName: 'authorize-request-policy',
+  osdkMetadata: $osdkMetadata,
+};
