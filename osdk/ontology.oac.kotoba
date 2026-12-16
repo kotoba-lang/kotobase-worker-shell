@@ -1,0 +1,142 @@
+; Pure Kotoba S-form Companion Ontology for kotoba-lang/kotobase-worker-shell
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology kotoba.lang.kotobaseworkershell.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:verification-state :confirmed)
+  (:as-of "2026-12-16")
+  (:authority "kotoba-lang/kotobase-worker-shell")
+  (:iri-base "https://itonami.cloud/ns/kotobase-worker-shell#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
+
+  (class :kotobase-worker-shell/RequestPolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :kotobase-worker-shell/policyId)
+    (:required [:kotobase-worker-shell/policyId :kotobase-worker-shell/writeAllowed :kotobase-worker-shell/authorizedWriteAllowed :kotobase-worker-shell/readAuthRequired :kotobase-worker-shell/effectiveSurface :kotobase-worker-shell/normalizedHeaders])
+    (:invariant "writeAllowed must be true before authorizedWriteAllowed can be set; effectiveSurface must be non-empty when readAuthRequired is true.")
+    (:meaning "Enforces that write authorization is always evaluated before any mutation reaches the R2 store."))
+
+  (class :kotobase-worker-shell/CacaoVerification
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :kotobase-worker-shell/verificationId)
+    (:required [:kotobase-worker-shell/verificationId :kotobase-worker-shell/biscuitId :kotobase-worker-shell/verified :kotobase-worker-shell/signatureAlgorithm :kotobase-worker-shell/verificationTimestamp :kotobase-worker-shell/expiryTimestamp :kotobase-worker-shell/policyId])
+    (:invariant "verified must be true and expiryTimestamp must be after verificationTimestamp for any authorized materialization to be created.")
+    (:meaning "Guarantees that no materialization proceeds without a verified CACAO biscuit."))
+
+  (class :kotobase-worker-shell/R2StoreMaterialization
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :kotobase-worker-shell/materializationId)
+    (:required [:kotobase-worker-shell/materializationId :kotobase-worker-shell/r2BucketName :kotobase-worker-shell/headChainId :kotobase-worker-shell/hydrated :kotobase-worker-shell/diffApplied :kotobase-worker-shell/materializedAt :kotobase-worker-shell/verificationId])
+    (:invariant "If hydrated is true then diffApplied must be false at creation time; if diffApplied is true then hydrated must also be true.")
+    (:meaning "Ensures store consistency between in-memory materialization and the R2 object store."))
+
+  (class :kotobase-worker-shell/GraphResolution
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :kotobase-worker-shell/resolutionId)
+    (:required [:kotobase-worker-shell/resolutionId :kotobase-worker-shell/targetChainId :kotobase-worker-shell/targetHeadId :kotobase-worker-shell/resolved :kotobase-worker-shell/resolvedAt :kotobase-worker-shell/materializationId])
+    (:invariant "If resolved is true then both targetChainId and targetHeadId must be non-empty strings.")
+    (:meaning "Maintains the integrity of chain and head targeting per ADR-2607178000."))
+
+  (class :kotobase-worker-shell/QuerySurface
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :kotobase-worker-shell/surfaceId)
+    (:required [:kotobase-worker-shell/surfaceId :kotobase-worker-shell/dialectName :kotobase-worker-shell/pathSurface :kotobase-worker-shell/active :kotobase-worker-shell/registeredAt :kotobase-worker-shell/resolutionId :kotobase-worker-shell/entryId])
+    (:invariant "No two active QuerySurface instances may share the same dialectName within a single WorkerShellEntry.")
+    (:meaning "Prevents duplicate or conflicting surface registrations."))
+
+  (class :kotobase-worker-shell/WorkerShellEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :kotobase-worker-shell/entryId)
+    (:required [:kotobase-worker-shell/entryId :kotobase-worker-shell/workerName :kotobase-worker-shell/ringBridged :kotobase-worker-shell/requestCount :kotobase-worker-shell/lastInvokedAt])
+    (:invariant "Every QuerySurface linked via surfaceRoutedByEntry must have active set to true.")
+    (:meaning "Guarantees that the shell entry only routes to registered surfaces."))
+
+  (relation :kotobase-worker-shell/policyGovernsVerification
+    (:from :kotobase-worker-shell/RequestPolicy)
+    (:to :kotobase-worker-shell/CacaoVerification)
+    (:foreign-key :kotobase-worker-shell/policyId))
+
+  (relation :kotobase-worker-shell/verificationAuthorizesMaterialization
+    (:from :kotobase-worker-shell/CacaoVerification)
+    (:to :kotobase-worker-shell/R2StoreMaterialization)
+    (:foreign-key :kotobase-worker-shell/verificationId))
+
+  (relation :kotobase-worker-shell/materializationTargetsResolution
+    (:from :kotobase-worker-shell/R2StoreMaterialization)
+    (:to :kotobase-worker-shell/GraphResolution)
+    (:foreign-key :kotobase-worker-shell/materializationId))
+
+  (relation :kotobase-worker-shell/resolutionFeedsSurface
+    (:from :kotobase-worker-shell/GraphResolution)
+    (:to :kotobase-worker-shell/QuerySurface)
+    (:foreign-key :kotobase-worker-shell/resolutionId))
+
+  (relation :kotobase-worker-shell/surfaceRoutedByEntry
+    (:from :kotobase-worker-shell/WorkerShellEntry)
+    (:to :kotobase-worker-shell/QuerySurface)
+    (:foreign-key :kotobase-worker-shell/entryId))
+
+  (cross-relation :kotobase-worker-shell/kotobaseWorkerShellToRepositoryAnchor
+    (:from :kotobase-worker-shell/RequestPolicy)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kotobase-worker-shell/repositoryAnchorId))
+
+  (cross-relation :kotobase-worker-shell/kotobaseWorkerShellToCanonicalParent
+    (:from :kotobase-worker-shell/RequestPolicy)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kotobase-worker-shell/canonicalTargetId))
+
+  (action :kotobase-worker-shell/authorize-request-policy
+    (:target :kotobase-worker-shell/RequestPolicy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Evaluate and set the write authorization state for a request policy, determining whether write and authorized-write operations are permitted."))
+
+  (action :kotobase-worker-shell/verify-cacao-biscuit
+    (:target :kotobase-worker-shell/CacaoVerification)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Perform edge-level CACAO verification of a presented biscuit using WebCrypto, recording the verification result and expiry."))
+
+  (action :kotobase-worker-shell/hydrate-r2-materialization
+    (:target :kotobase-worker-shell/R2StoreMaterialization)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Hydrate a per-request in-memory materialization from the R2 object store and prepare for diff-back on completion."))
+
+  (action :kotobase-worker-shell/resolve-graph-chain
+    (:target :kotobase-worker-shell/GraphResolution)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Resolve which R2 head/chain a request targets according to the graph resolution rules (ADR-2607178000)."))
+
+  (action :kotobase-worker-shell/register-query-surface
+    (:target :kotobase-worker-shell/QuerySurface)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new query-dialect surface (SPARQL, openCypher, Gremlin, or GraphQL) onto the Worker shell surfaces registry."))
+
+  (action :kotobase-worker-shell/invoke-worker-shell
+    (:target :kotobase-worker-shell/WorkerShellEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Invoke the Worker fetch entry point, bridging the incoming request to the appropriate ring and query surface."))
+
+)
